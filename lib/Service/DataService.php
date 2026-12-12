@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\HealthCheck\Service;
 
+use OCA\HealthCheck\Domain\PushDiag;
 use OCA\HealthCheck\Domain\Agent;
 use OCA\HealthCheck\Domain\AiTasks;
 use OCA\HealthCheck\Domain\BodyAge;
@@ -53,6 +54,11 @@ class DataService {
 			'types' => json_decode($this->settings->get($uid, 'ingest_last_types', '{}'), true) ?: new \stdClass(),
 			'tokenSet' => $this->settings->get($uid, 'ingest_token_hash') !== '',
 		];
+		// the phone pushes, but Health gives the shortcut no samples (permission missing or phone locked)
+		$nowTs = $this->time->getTime();
+		$dataAt = (int)$this->settings->get($uid, 'ingest_data_at', '0') ?: PushDiag::standIn($push['lastDay'], new \DateTimeZone($this->settings->tz($uid)));
+		$push['dataAt'] = $dataAt ?: null;
+		$push['silent'] = PushDiag::silent($push['lastAt'], $dataAt ?: null, $nowTs);
 		// a push with a wrong token after the last good one: the shortcut holds an old or mistyped token
 		$bad = $this->settings->unauthPush();
 		$push['badTokenAt'] = $push['tokenSet'] && $bad > (int)$push['lastAt'] ? $bad : null;

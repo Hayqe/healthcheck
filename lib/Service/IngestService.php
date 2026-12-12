@@ -11,6 +11,7 @@ use OCA\HealthCheck\AppInfo\Application;
 use OCA\HealthCheck\Domain\AndroidSync;
 use OCA\HealthCheck\Domain\Aggregator;
 use OCA\HealthCheck\Domain\Ingest;
+use OCA\HealthCheck\Domain\PushDiag;
 use OCA\HealthCheck\Domain\Insights;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
@@ -170,7 +171,12 @@ class IngestService {
 		}
 		$this->settings->set($uid, 'ingest_last_types', json_encode($types));
 		$this->settings->set($uid, 'ingest_last', (string)$now);
-		$this->settings->set($uid, 'ingest_last_samples', (string)(($sameRun ? (int)$this->settings->get($uid, 'ingest_last_samples', '0') : 0) + count($samples)));
+		$runSamples = ($sameRun ? (int)$this->settings->get($uid, 'ingest_last_samples', '0') : 0) + count($samples);
+		$this->settings->set($uid, 'ingest_last_samples', (string)$runSamples);
+		if (!$android && $samples !== []) {
+			// the last time the phone really brought something: an empty run (Health gave the shortcut nothing) does not move it
+			$this->settings->set($uid, 'ingest_data_at', (string)$now);
+		}
 		$this->settings->set($uid, 'ingest_last_new', (string)(($sameRun ? (int)$this->settings->get($uid, 'ingest_last_new', '0') : 0) + $new));
 		if ($lastDay !== null && $lastDay > $this->settings->get($uid, 'ingest_last_day', '')) {
 			$this->settings->set($uid, 'ingest_last_day', $lastDay);
@@ -188,6 +194,11 @@ class IngestService {
 		}
 		$res = ['ok' => true, 'received' => count($p['samples']) + count($p['workouts']), 'stored_new' => $new, 'rejected' => $p['rejected'], 'days' => array_keys($days),
 			'merge' => $merge, 'workouts_added' => count($added)];
+		if (!$android) {
+			// the shortcut shows this as a notification when a run is over (the last request of a run carries the whole run)
+			$res['run_samples'] = $runSamples;
+			$res['notice'] = PushDiag::notice($this->settings->lang($uid), $runSamples, $types);
+		}
 		if ($android) {
 			$this->android->pushed($uid, $device, $samples, $workouts, $res, $now);
 			$res += ['v' => AndroidSync::VERSION, 'server_time' => gmdate('c', $now), 'next_sync_hint_s' => AndroidSync::SYNC_HINT_SECONDS];

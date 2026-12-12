@@ -26,7 +26,7 @@ TYPES = [
     ("sleep", "Sleep"), ("resting_hr", "Resting Heart Rate"), ("heart_rate", "Heart Rate"),
 ]
 # days read per type: the watch data reaches Apple Health with a delay, a wider window avoids an empty (= blocking) search
-DAYS = {"sleep": "3", "resting_hr": "7", "heart_rate": "3"}
+DAYS = {"sleep": "3", "resting_hr": "7", "heart_rate": "3", "steps": "3", "active_energy": "3", "distance": "3", "flights": "3"}
 DETAILS = [("values", "Value"), ("units", "Unit"), ("starts", "Start Date"), ("ends", "End Date"), ("sources", "Source")]
 
 
@@ -73,7 +73,7 @@ u_tok = add("is.workflow.actions.gettext", {"WFTextActionText": "", "CustomOutpu
 
 
 def post(items):
-    add("is.workflow.actions.downloadurl", {
+    return add("is.workflow.actions.downloadurl", {
         "WFURL": tstring(OBJ, (u_url, "Health Check URL")),
         "WFHTTPMethod": "POST",
         "WFHTTPBodyType": "JSON",
@@ -84,7 +84,8 @@ def post(items):
 
 
 for key, hk in TYPES:
-    json_items = [("v", tstring("1")), ("client", tstring("shortcut-2"))]
+    # no "v": that key marks the Android companion payload (the server now ignores it next to the flat columns, older servers did not)
+    json_items = [("client", tstring("shortcut-3"))]
     u_find = add("is.workflow.actions.filter.health.quantity", {
         "WFContentItemFilter": {"Value": {"WFActionParameterFilterPrefix": 1, "WFContentPredicateBoundedDate": False, "WFActionParameterFilterTemplates": [
             {"Bounded": True, "Property": "Type", "Operator": 4, "Removable": False,
@@ -102,9 +103,12 @@ for key, hk in TYPES:
             src = (u_fmt, "Formatted Date")
         u_join = add("is.workflow.actions.text.combine", {"text": token(*src), "WFTextSeparator": "New Lines", "CustomOutputName": key + "_" + field})
         json_items.append((key + "_" + field, tstring(OBJ, (u_join, key + "_" + field))))
-    post(json_items)
+    u_post = post(json_items)
 
-add("is.workflow.actions.notification", {"WFNotificationActionTitle": "Health Check", "WFNotificationActionBody": "Dati inviati"})
+# the answer to the last request carries the outcome of the whole run ("✓ 1234 samples sent: steps 120, ..." or what to check when
+# Health gave the shortcut nothing): show it, so an empty run is no longer silent
+u_notice = add("is.workflow.actions.getvalueforkey", {"WFInput": token(u_post, "Contents of URL"), "WFDictionaryKey": "notice", "CustomOutputName": "Health Check notice"})
+add("is.workflow.actions.notification", {"WFNotificationActionTitle": "Health Check", "WFNotificationActionBody": tstring(OBJ, (u_notice, "Health Check notice"))})
 
 wf = {
     "WFWorkflowClientVersion": "2607.0.2",

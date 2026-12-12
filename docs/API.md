@@ -40,6 +40,9 @@ Success: `200 {"ok":true,"received":n,"stored_new":n,"rejected":n,"days":[…],"
 | 429 | – | rate limit |
 | 500 | `server_error` | |
 
+A shortcut push (not the Android app) is answered with two more fields: `run_samples` (samples of the whole run: pushes within 5 minutes count as one run)
+and `notice`, a one-line text in the user's language that the shortcut shows as a notification (`✓ 1234 samples sent: steps 120, …`, or what to check when the run was empty).
+
 `GET /api/ingest/ping` → `{"ok":true,"v":1,"server_time":"…","user_label":"…"}` checks a pairing without sending data.
 
 ## Session endpoints

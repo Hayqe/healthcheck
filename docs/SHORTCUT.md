@@ -6,7 +6,7 @@ A web app cannot read HealthKit, so the daily push uses Apple Shortcuts, which s
 
 1. In the app open **Data → Automatic push** and press **Create token**. Copy it: it is shown only once
    (the server stores only its SHA-256 hash). You can rotate or revoke it at any time.
-2. Tap **Install shortcut** (or download `shortcuts/Health-Check-Invio.shortcut` from this repository). On import it asks
+2. Tap **Install shortcut** (the signed file `shortcuts/Health-Check-Invio.shortcut` ships with the app; rebuild with `python3 shortcuts/build_shortcut.py`). On import it asks
    for two things: the address of your Nextcloud and the token.
 3. Run the shortcut once by hand and allow access to Health.
 4. Shortcuts → **Automation** → **+** → **Time of Day** → 07:00, **Daily** → **Run Immediately** → choose the shortcut.
@@ -14,6 +14,23 @@ A web app cannot read HealthKit, so the daily push uses Apple Shortcuts, which s
 
 iOS does not release Health data while the phone is locked: a run with the phone locked may find nothing. The next run
 (or a manual tap) catches up, duplicates are recognised.
+
+## After every run: a notification with the real outcome
+
+The last request of a run is answered with a one-line summary and the shortcut shows it as a notification
+(`✓ 1234 samples sent: steps 120, sleep 12, heart rate 640`). If Health gave the shortcut nothing, the notification says
+what to check instead. The server returns it in the user's language as `notice` (plus `run_samples`) in the JSON answer.
+
+## "The iPhone sends, but no new data arrives"
+
+Every run reaches the server but all lists are empty: iOS does not hand Health data to the shortcut. The app notices (no run
+with samples for 36 hours while pushes keep arriving) and shows this on the *Today* tab and in *Data → Automatic push*
+instead of "upload a new export". Fix:
+
+1. iPhone **Settings → Health → Data Access & Devices → Shortcuts**: turn on every category (steps, active energy, distance,
+   floors, sleep, resting heart rate, heart rate). A category that was declined once returns an empty list without any error.
+2. Unlock the iPhone and run the shortcut once by hand. A freshly imported shortcut asks for each category on its first run.
+3. A run with the phone locked finds nothing (the 07:00 / 23:00 automations catch up on the next run).
 
 ## What is sent
 

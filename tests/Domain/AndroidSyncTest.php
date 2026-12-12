@@ -171,5 +171,11 @@ class AndroidSyncTest extends TestCase {
 		$this->assertSame(1, count($p['samples']));
 		$this->assertTrue(!isset($p['samples'][0]['upsert']));
 		$this->assertTrue(!AndroidSync::isPayload(['samples' => []]));
+		// the iPhone shortcut: a "v" (as in the shortcut built before 0.10.2) must not turn its flat columns into an Android payload
+		$this->assertTrue(!AndroidSync::isPayload(['v' => 1, 'client' => 'shortcut-2', 'steps_values' => "1\n2"]));
+		$this->assertTrue(!AndroidSync::isPayload(['v' => 1, 'steps_values' => '5', 'steps_starts' => '2026-12-12T08:00:00Z']));
+		$this->assertTrue(!AndroidSync::isPayload(['v' => '1', 'client' => 'Shortcut-3']));
+		$this->assertTrue(AndroidSync::isPayload(['v' => 1, 'device' => ['label' => 'Pixel'], 'hourly' => ['steps' => []]]), 'the Android shape is still recognised');
+		$this->assertTrue(AndroidSync::isPayload(['v' => 1]), 'a bare versioned payload stays Android');
 	}
 }

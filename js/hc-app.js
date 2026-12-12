@@ -132,11 +132,21 @@
     return parts.length ? ' · ' + parts.join(', ') : '';
   }
 
+  /* the phone pushes, but Apple Health gives the shortcut no samples: say what to do instead of "upload a new export" */
+  function silentBanner(st) {
+    var p = st && st.push;
+    if (!p || !p.silent) { return null; }
+    return h('div', { class: 'hc-banner hc-banner-warn', role: 'status' }, [
+      h('strong', { text: t('push_silent_title') }),
+      h('p', { text: t('push_silent_text', { at: HC.dateTime(p.lastAt), day: p.lastDay ? HC.day(p.lastDay) : '–' }) })]);
+  }
+
   function statusBanner(st) {
     if (st.running) { return h('div', { class: 'hc-banner', text: t('import_running') }); }
     if (!st.lastImport) {
       return h('div', { class: 'hc-banner hc-banner-info' }, [h('strong', { text: t('first_title') }), h('p', { text: t('first_text') }), btn(t('go_more'), function () { root.location.hash = '#more'; })]);
     }
+    var sb = silentBanner(st); if (sb) { return sb; }
     if (st.stale) {
       return h('div', { class: 'hc-banner hc-banner-warn' }, [h('strong', { text: t('stale_title', { days: st.ageDays }) }), h('p', { text: t('stale_text') }), btn(t('upload'), function () { root.location.hash = '#more'; })]);
     }
@@ -713,6 +723,7 @@
     return card(t('push_title'), [
       h('p', { class: 'hc-muted', text: t('push_intro') }),
       h('p', {}, [h('strong', { text: t('push_last') + ': ' }), p.lastAt ? HC.dateTime(p.lastAt) + ' · ' + t('push_meta', { n: p.samples, day: HC.day(p.lastDay) }) : '–']),
+      silentBanner(st),
       h('div', { class: 'hc-row' }, [h('span', { class: 'hc-muted', text: p.tokenSet ? t('push_token_set') : t('push_token_none') }), mk, p.tokenSet ? rv : null]),
       tokOut,
       h('div', { class: 'hc-row' }, [h('span', { class: 'hc-muted', text: t('push_url') }), h('code', { class: 'hc-secret', text: url }), copyBtn(url)]),

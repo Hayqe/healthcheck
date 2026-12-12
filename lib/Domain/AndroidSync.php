@@ -36,9 +36,24 @@ final class AndroidSync {
 	/** day field => [our type, unit] */
 	private const DAYFIELDS = ['restingHr' => ['resting_hr', 'bpm'], 'hrv' => ['hrv', 'ms'], 'spo2' => ['spo2', '%'], 'vo2max' => ['vo2max', ''], 'weightKg' => ['weight', 'kg'], 'bodyFatPct' => ['body_fat', '%']];
 
-	/** a versioned companion payload (the iPhone shortcut and CSV style shapes have no "v") */
+	/**
+	 * a versioned companion payload (the iPhone shortcut and CSV style shapes have no "v").
+	 * A stray "v" must never hide the flat columns of the shortcut: before 0.10.2 the generated shortcut sent "v": 1, every push was
+	 * routed to the Android reader, which found no Android fields, and the server answered "ok" with 0 samples.
+	 */
 	public static function isPayload(array $p): bool {
-		return array_key_exists('v', $p);
+		if (!array_key_exists('v', $p)) {
+			return false;
+		}
+		if (str_starts_with(strtolower(trim((string)($p['client'] ?? ''))), 'shortcut')) {
+			return false;
+		}
+		foreach ($p as $k => $_) {
+			if (is_string($k) && str_ends_with($k, '_values')) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** "Health Connect · Pixel 8 Phone": the word Phone ranks it like any phone source (a watch source wins per hour) */

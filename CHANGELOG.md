@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.2
+
+- **Fix: daily pushes from the iPhone were stored as 0 samples.** The generated shortcut sent `"v": 1`, which marks the Android companion
+  payload, so the server read the push with the Android reader, found no Android fields and answered `ok` with 0 samples. A
+  payload with a `v` next to flat `<type>_values` columns (or `client: shortcut…`) is now read as a shortcut push, so shortcuts
+  that are already installed work again without being replaced; the new shortcut no longer sends `v`.
+- **"The iPhone sends, but no data arrives" is now said out loud.** When pushes keep coming but carry no samples for 36 hours
+  (Apple Health gives the shortcut nothing: a Health category was never granted, or the phone was locked), the *Today* tab and
+  *Data → Automatic push* show what to do (Settings → Health → Data Access & Devices → Shortcuts) instead of the misleading
+  "upload a new export".
+- **Shortcut v3 shows the outcome of every run** as a notification: how many samples arrived per type, or what to check when
+  nothing was read. The answer of the server has two new fields: `notice` (in the user's language) and `run_samples`.
+- **The signed shortcut file ships with the app again** (the *Install shortcut* button returned 404 because the file was not part of the repository).
+  It reads 3 days instead of 2 for the daily types, so a late watch sync no longer leaves a gap.
+- `GET /api/status` → `push.silent` (`{hours}` or null) and `push.dataAt`.
+
 ## 0.10.1
 
 - **Time machine: now always visible.** In 0.10.0 the card was hidden in the *Warning* tab whenever the newest data was older than a few days ("not enough data
