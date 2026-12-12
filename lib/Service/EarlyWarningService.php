@@ -10,6 +10,7 @@ namespace OCA\HealthCheck\Service;
 use OCA\HealthCheck\Domain\EarlyWarning;
 use OCA\HealthCheck\Domain\Insights;
 use OCA\HealthCheck\Domain\QuietHours;
+use OCA\HealthCheck\Domain\Replay;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /** Early Warning for one user: read model, settings, and the check of the background job (one notification / webhook per episode). */
@@ -58,6 +59,16 @@ class EarlyWarningService {
 		$w = EarlyWarning::compute($rows, null, $sens ?? $this->prefs($uid)['sensitivity']);
 		$newest = $rows === [] ? null : $rows[count($rows) - 1]['day'];
 		return ['today' => $today, 'newest' => $newest, 'stale' => $newest === null || $newest < Insights::addDays($today, -self::STALE_DAYS), 'w' => $w];
+	}
+
+	/** the "time machine": the last $days days, day by day, with the same rules as the alerts */
+	public function replay(string $uid, mixed $days): array {
+		$n = Replay::clampDays($days);
+		$today = $this->import->today($uid);
+		// 28 days of baseline before the first replayed day
+		$rows = $this->store->days($uid, Insights::addDays($today, -($n + 40)));
+		$workouts = $this->store->workouts($uid, Insights::addDays($today, -$n));
+		return Replay::build($rows, $workouts, null, $this->prefs($uid)['sensitivity'], $n) + ['today' => $today, 'range' => $n];
 	}
 
 	/** everything the Early Warning view and the Today card need */

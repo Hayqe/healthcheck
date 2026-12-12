@@ -48,6 +48,11 @@ class WarnController extends Controller {
 	}
 
 	#[NoAdminRequired]
+	public function replay(): JSONResponse {
+		return $this->run(fn ($uid) => $this->warn->replay($uid, $this->request->getParam('days', 90)));
+	}
+
+	#[NoAdminRequired]
 	public function settings(): JSONResponse {
 		return $this->run(function ($uid) {
 			$bad = $this->warn->setPrefs($uid, $this->request->getParams());

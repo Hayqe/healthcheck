@@ -63,6 +63,7 @@ Success: `200 {"ok":true,"received":n,"stored_new":n,"rejected":n,"days":[…],"
 | PUT | `/api/meds/settings` | `report` (doctor report section), `ai` (AI opt-in), `names` (item names in notifications), `quiet` `{on, from, to}` |
 | POST | `/api/bedtime/snooze` `{days: 1\|7\|0}` | pause the Sleep Coach evening reminder (0 resumes) |
 | GET | `/api/warn` | Early Warning for the signed-in user: `level` (none/calm/watch/alert), `signals` (value, median, spread, z, direction), `contributors`, 30-day `days`, `episodes`, `prefs`; see docs/EARLY-WARNING.md |
+| GET | `/api/warn/replay?days=14..365` (default 90) | the "time machine": `days` (per day: `level`, `score`, `signals` with `z`/`value`/`median`, `rings` [sleep, recovery, movement], `nums`, `workouts`), `moments` (kind alert/strain/recovery/sleep/workout + day), `summary`, `zDev`; same rules as Early Warning |
 | PUT | `/api/warn/settings` `{sensitivity: low, normal or high; notify; webhook; quietFrom; quietTo}` | change the Early Warning settings (any subset); returns the new `/api/warn` document. The user is always the session user |
 | GET | `/api/lab` | Habit Lab findings, Sleep Coach, training load and readiness |
 | GET / PUT | `/api/habits` | today's lifestyle tags / set the tags of a day `{day?, tags:[…]}` |

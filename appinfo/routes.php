@@ -76,6 +76,7 @@ return [
 		['name' => 'api#labsPrefs', 'url' => '/api/labs/settings', 'verb' => 'PUT'],
 		['name' => 'api#bedtimeSnooze', 'url' => '/api/bedtime/snooze', 'verb' => 'POST'],
 		['name' => 'warn#get', 'url' => '/api/warn', 'verb' => 'GET'],
+		['name' => 'warn#replay', 'url' => '/api/warn/replay', 'verb' => 'GET'],
 		['name' => 'warn#settings', 'url' => '/api/warn/settings', 'verb' => 'PUT'],
 		['name' => 'meds#overview', 'url' => '/api/meds', 'verb' => 'GET'],
 		['name' => 'meds#create', 'url' => '/api/meds', 'verb' => 'POST'],

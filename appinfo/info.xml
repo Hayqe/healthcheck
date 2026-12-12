@@ -21,6 +21,7 @@
 * Blood pressure and glucose: every reading, manual entry, trends, general reference categories (never a diagnosis)
 * Body age: an estimate in years from VO2max, resting heart rate, HRV, sleep duration, sleep regularity and steps, with the factors that make you younger or older and a 12-month history
 * Early Warning: notices when several signals drift away from your own last 28 days at once (animated radar, per-signal bands, 30-day timeline, optional notification once per episode); never a diagnosis
+* New in 0.10: the Time machine (Zeitreise) in the Warning tab plays the last 30 days to a year back as a film: the deviation radar grows and shrinks day by day with an afterimage trail, ring gauges, a draggable timeline, speeds and jump-to moments (longest alert period, best recovery, longest workout)
 * Medications and supplements: private log with schedules, one-tap taken/skipped, adherence rings and heat map, refill countdown, reminders and a "since I started" comparison; no drug database and no dosing advice
 * Available in English, German, Italian and Spanish
 * Body radar: combines resting heart rate, HRV, night SpO2 and sleep against your own robust normal into one daily strain signal – the pattern often seen before a cold or after a hard week
@@ -33,7 +34,7 @@
 * Workouts in a private calendar, dashboard widget, installable web app
 
 Data stays per user. Administrators cannot see other people's data in the app.]]></description>
-    <version>0.9.0</version>
+    <version>0.10.0</version>
     <licence>agpl</licence>
     <author>Health Check contributors</author>
     <namespace>HealthCheck</namespace>
@@ -49,7 +50,7 @@ Data stays per user. Administrators cannot see other people's data in the app.]]
     <screenshot small-thumbnail="https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/warn-1.png">https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/warn-1.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/meds-1.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/meds-2.png</screenshot>
-    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/meds-3.png</screenshot>
+    <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/replay-1.png</screenshot>
     <screenshot>https://github.com/Mikweb2025-design/healthcheck/raw/main/docs/screenshots/v8-labs.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>

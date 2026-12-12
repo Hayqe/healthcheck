@@ -211,6 +211,7 @@
     W.cache = w;
     main.appendChild(hero(w));
     if (w.level !== 'none' || w.signals.length) {
+      if (HC.replay && !w.stale) { main.appendChild(HC.replay.card(ui)); }
       if (w.signals.length) {
         main.appendChild(ui.card(t('ew_signals_title'), [h('p', { class: 'hc-muted hc-small', text: t('ew_signals_hint') }),
           h('ul', { class: 'hc-ew-rows' }, w.signals.map(function (x) { return bandRow(x, w.rules); }))], { cls: 'hc-ew-signals' }));

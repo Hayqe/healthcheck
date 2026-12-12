@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.0
+
+- **Time machine (new card in the *Warning* tab).** Play the last 30 days, 90 days, 6 months or a year back like a film. The deviation radar grows and
+  shrinks day by day (the colour follows the level, a faint afterimage shows the six days before), three ring gauges follow sleep, recovery and movement, and
+  the day's own numbers, workouts and "what was away from your normal" are written next to it. Below, a ribbon with one bar per day (coloured by level,
+  workouts marked on top) can be tapped, dragged or moved with the arrow keys; the future part is veiled so the film reveals itself. Three speeds, step by
+  day, and **moments worth a look** to jump to: the longest alert period, the day furthest from your normal, the best recovery, the best sleep and the
+  longest workout. It uses exactly the rules of Early Warning (same z-scores, same levels), so the film never disagrees with the alerts. Runs on your server,
+  nothing leaves it; with *reduce motion* it steps from day to day instead of gliding; the level is always also written as text. New endpoint
+  `GET /api/warn/replay?days=14..365` (see `docs/API.md`). Spanish, German, Italian and English.
+- Under the hood: `EarlyWarning` builds its day series in one place that the replay reuses; new tests (PHP, node and a headless-browser check with synthetic data).
+
 ## 0.9.0
 
 - **Spanish (Español) is now a full fourth language**: the whole app, the doctor report, notifications, the admin page, the 35 lab values (with Spanish names and aliases, so `Colesterol LDL` or `Glucosa 5,4 mmol/L` can be pasted) and the weekly n8n report. Numbers and dates follow es-ES; Nextcloud users set to `es_MX`, `es_AR` and similar get Spanish automatically. Thanks to protogen1955 for asking; native-speaker corrections are very welcome.

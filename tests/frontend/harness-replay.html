@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Check - time machine harness</title>
+<link rel="stylesheet" href="../../css/hc.css">
+<link rel="stylesheet" href="../../css/hc-warn.css">
+<link rel="stylesheet" href="../../css/hc-replay.css">
+<style>
+  :root[data-theme="dark"] { --bg: #0b1015; --card: #141b23; --fg: #e8edf2; --mu: #93a0ae; --line: #25303b; color-scheme: dark; }
+  :root[data-theme="light"] { --bg: #f4f6f9; --card: #fff; --fg: #121820; --mu: #5b6672; --line: #e2e7ee; color-scheme: light; }
+  body { padding: 12px 0 40px; }
+</style>
+</head>
+<body>
+<!-- Real app scripts with a fake API that serves SYNTHETIC data made by bin/demo-replay.php (tests/frontend/replay-demo.json).
+     URL: ?theme=dark|light &lang=de|en|it|es &none=1 (no data: 404-free empty state) &fail=1 (server error) -->
+<div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x"><main id="main"></main></div>
+<script src="../../js/hc-i18n.js"></script>
+<script src="../../js/hc-i18n-090.js"></script>
+<script src="../../js/hc-i18n-091.js"></script>
+<script src="../../js/hc-i18n-replay.js"></script>
+<script src="../../js/hc-core.js"></script>
+<script src="../../js/hc-warn.js"></script>
+<script src="../../js/hc-replay.js"></script>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search);
+  if (q.get('theme')) { document.documentElement.setAttribute('data-theme', q.get('theme')); }
+  HC.i18n.setLang(q.get('lang') || 'en');
+  window.__calls = [];
+  fetch('replay-demo.json').then(function (r) { return r.json(); }).then(function (demo) {
+    var real = window.fetch.bind(window);
+    window.fetch = function (url) {
+      var u = String(url), m = u.match(/\/api\/warn\/replay\?days=(\d+)/);
+      window.__calls.push(u);
+      var json = function (o, status) { return Promise.resolve(new Response(JSON.stringify(o), { status: status || 200, headers: { 'Content-Type': 'application/json' } })); };
+      if (q.get('fail') === '1' && m) { return json({ error: 'server_error' }, 500); }
+      if (m) {
+        var d = demo.replay[m[1]];
+        if (q.get('none') === '1') { d = Object.assign({}, d, { days: [], moments: [] }); }
+        return json(d);
+      }
+      if (/\/api\/warn(\?|$)/.test(u)) { return json(demo.warn); }
+      return real(url);
+    };
+    var ui = {
+      card: function (title, body, opts) { opts = opts || {}; return HC.h('section', { class: 'hc-card ' + (opts.cls || ''), id: opts.id || null }, [title ? HC.h('h2', { text: title }) : null].concat(body)); },
+      toast: function () {}, errText: function (e) { return 'Error: ' + (e && e.message); }
+    };
+    HC.warn.view(document.getElementById('main'), ui);
+  });
+}());
+</script>
+</body>
+</html>

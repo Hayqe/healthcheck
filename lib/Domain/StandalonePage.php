@@ -88,11 +88,11 @@ final class StandalonePage {
 
 	/** @return list<string> */
 	public static function scripts(): array {
-		return ['hc-i18n', 'hc-i18n-090', 'hc-i18n-091', 'hc-core', 'hc-charts', 'hc-qr', 'hc-moon', 'hc-impact', 'hc-load', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-meds', 'hc-android', 'hc-ha', 'hc-app'];
+		return ['hc-i18n', 'hc-i18n-090', 'hc-i18n-091', 'hc-i18n-replay', 'hc-core', 'hc-charts', 'hc-qr', 'hc-moon', 'hc-impact', 'hc-load', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-meds', 'hc-android', 'hc-ha', 'hc-app'];
 	}
 
 	/** @return list<string> */
 	public static function styles(): array {
-		return ['hc', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-meds'];
+		return ['hc', 'hc-lab', 'hc-blood', 'hc-warn', 'hc-replay', 'hc-meds'];
 	}
 }

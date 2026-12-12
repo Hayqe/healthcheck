@@ -48,3 +48,9 @@ webhook event `early_warning` (signed like the daily summary, see HOME-ASSISTANT
 * Simulated detection rates (above) are not clinical sensitivity. Many illnesses show no deviation at all.
 * Respiratory rate and wrist temperature are supported by the engine but not yet delivered by the importers.
 * Data is erased with the account / "delete all my data" (settings `warn_*` included).
+
+## Time machine
+
+The *Warning* tab also plays the last 30 days to a year back as a film (`GET /api/warn/replay`, `Domain/Replay.php`). It does not have rules of its own: every frame is the day as
+`EarlyWarning::frames()` evaluates it, i.e. the same baselines, z-scores and levels as the alerts, plus the three ring scores and the workouts of that day. Moments to jump to:
+the first day of the longest alert run, the day with the highest score (only if it was at least half a spread away from normal), the best recovery and sleep ring and the longest workout.

@@ -107,24 +107,11 @@ final class EarlyWarning {
 	}
 
 	/**
-	 * @param list<array> $rows daily rows sorted ascending (Aggregator columns, optional resp_rate / wrist_temp)
-	 * @return array|null null without any row
+	 * One entry per day from $from to $end: level, score and (key "_ev") the evaluated signals of that day.
+	 * @param array<int,array> $byIdx day number => row
+	 * @return array<string,array>
 	 */
-	public static function compute(array $rows, ?string $end = null, string $sensitivity = 'normal', int $days = 30, int $historyDays = 180): ?array {
-		if ($rows === []) {
-			return null;
-		}
-		$sens = self::sensitivity($sensitivity);
-		[$zDev, $nWatch, $nAlert] = self::RULES[$sens];
-		$end ??= $rows[count($rows) - 1]['day'];
-		$byIdx = [];
-		foreach ($rows as $r) {
-			if ($r['day'] <= $end) {
-				$byIdx[Radar::idx($r['day'])] = $r;
-			}
-		}
-		$span = max($days, $historyDays);
-		$from = max($rows[0]['day'], Insights::addDays($end, -($span - 1)));
+	private static function buildSeries(array $byIdx, string $from, string $end, float $zDev, int $nWatch, int $nAlert): array {
 		$series = [];
 		$prevAlertCand = false;
 		for ($d = $from; $d <= $end; $d = Insights::addDays($d, 1)) {
@@ -143,6 +130,60 @@ final class EarlyWarning {
 			$prevAlertCand = $cand;
 			$series[$d] = ['day' => $d, 'level' => $level, 'score' => self::score($u), 'count' => $count, 'usable' => $n, '_ev' => $ev];
 		}
+		return $series;
+	}
+
+	/**
+	 * Day by day replay data: for each of the last $days days the level, the score and, per signal, the z-score against the own normal (positive =
+	 * away from normal in the direction that signals strain), the value and the median. Same rules as compute(), so a replay never disagrees with the alerts.
+	 *
+	 * @param list<array> $rows daily rows sorted ascending
+	 * @return list<array{day:string,level:string,score:?float,count:int,signals:array<string,array>}>
+	 */
+	public static function frames(array $rows, ?string $end = null, string $sensitivity = 'normal', int $days = 90): array {
+		if ($rows === []) {
+			return [];
+		}
+		[$zDev, $nWatch, $nAlert] = self::RULES[self::sensitivity($sensitivity)];
+		$end ??= $rows[count($rows) - 1]['day'];
+		$byIdx = [];
+		foreach ($rows as $r) {
+			if ($r['day'] <= $end) {
+				$byIdx[Radar::idx($r['day'])] = $r;
+			}
+		}
+		$from = max($rows[0]['day'], Insights::addDays($end, -(max(1, $days) - 1)));
+		$out = [];
+		foreach (self::buildSeries($byIdx, $from, $end, $zDev, $nWatch, $nAlert) as $p) {
+			$sig = [];
+			foreach ($p['_ev']['usable'] as $k => $u) {
+				$sig[$k] = ['z' => $u['z'], 'value' => round($u['value'], 3), 'median' => round($u['median'], 3), 'dev' => $u['dev']];
+			}
+			$out[] = ['day' => $p['day'], 'level' => $p['level'], 'score' => $p['score'], 'count' => $p['count'], 'signals' => $sig];
+		}
+		return $out;
+	}
+
+	/**
+	 * @param list<array> $rows daily rows sorted ascending (Aggregator columns, optional resp_rate / wrist_temp)
+	 * @return array|null null without any row
+	 */
+	public static function compute(array $rows, ?string $end = null, string $sensitivity = 'normal', int $days = 30, int $historyDays = 180): ?array {
+		if ($rows === []) {
+			return null;
+		}
+		$sens = self::sensitivity($sensitivity);
+		[$zDev, $nWatch, $nAlert] = self::RULES[$sens];
+		$end ??= $rows[count($rows) - 1]['day'];
+		$byIdx = [];
+		foreach ($rows as $r) {
+			if ($r['day'] <= $end) {
+				$byIdx[Radar::idx($r['day'])] = $r;
+			}
+		}
+		$span = max($days, $historyDays);
+		$from = max($rows[0]['day'], Insights::addDays($end, -($span - 1)));
+		$series = self::buildSeries($byIdx, $from, $end, $zDev, $nWatch, $nAlert);
 		// the current state: the newest scored day of the last 3 days
 		$cur = null;
 		foreach (array_reverse($series) as $p) {

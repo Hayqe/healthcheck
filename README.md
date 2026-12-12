@@ -58,6 +58,9 @@ Any watch that writes into Apple Health works. It was built and tested with a **
   VO₂max as fitness age (population norms by age and sex), resting heart rate, HRV against an age-typical value, sleep
   duration, sleep regularity and steps. A dial, "younger / older" bars per factor, a 0–100 score and a 12-month
   history. The optional birth year stays in your settings and is never shared.
+- **Time machine** *(new in 0.10)*: play the last month, quarter, half year or year back like a film. The deviation radar morphs day by day
+  with an afterimage trail, ring gauges follow sleep, recovery and movement, a draggable timeline shows every day, and *moments worth a look*
+  (longest alert period, best recovery, longest workout …) are one tap away. Same rules as Early Warning, computed on your server.
 - **Body radar** *(new in 0.6)*: an early-warning signal that combines resting heart rate, HRV, night SpO₂ and sleep,
   each against your own robust normal (median ± MAD of the previous ~8 weeks). Single outliers do nothing; several
   signals deviating together for two days – the pattern often seen before a cold or after a hard week – mark the day

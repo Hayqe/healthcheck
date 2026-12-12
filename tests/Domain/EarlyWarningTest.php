@@ -178,7 +178,7 @@ class EarlyWarningTest extends TestCase {
 			$this->assertTrue(!preg_match('/uid|user/i', $x[1]), 'no user id parameter in ' . $m);
 			$this->assertTrue(!str_contains($r['url'], '{'), 'no id in the url');
 		}
-		$this->assertSame(2, $n);
+		$this->assertSame(3, $n, 'get, replay and settings');
 		$this->assertTrue(!preg_match('/getParam\(.uid|getParams\(\)\[.uid/', $src));
 		$this->assertTrue(str_contains($src, '$this->session->getUser()'));
 	}
