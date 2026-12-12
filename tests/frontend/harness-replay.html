@@ -15,8 +15,8 @@
 </head>
 <body>
 <!-- Real app scripts with a fake API that serves SYNTHETIC data made by bin/demo-replay.php (tests/frontend/replay-demo.json).
-     URL: ?theme=dark|light &lang=de|en|it|es &none=1 (no data: 404-free empty state) &fail=1 (server error) -->
-<div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x"><main id="main"></main></div>
+     URL: ?theme=dark|light &lang=de|en|it|es &none=1 (no data: 404-free empty state) &fail=1 (server error) &stale=1 (newest data is old: level none, as on a phone that has not synced) &today=1 (also the entry card of the Today tab) -->
+<div id="hc-root" data-base="/apps/healthcheck" data-requesttoken="x"><div id="today"></div><main id="main"></main></div>
 <script src="../../js/hc-i18n.js"></script>
 <script src="../../js/hc-i18n-090.js"></script>
 <script src="../../js/hc-i18n-091.js"></script>
@@ -43,13 +43,14 @@
         if (q.get('none') === '1') { d = Object.assign({}, d, { days: [], moments: [] }); }
         return json(d);
       }
-      if (/\/api\/warn(\?|$)/.test(u)) { return json(demo.warn); }
+      if (/\/api\/warn(\?|$)/.test(u)) { return json(q.get('stale') === '1' ? Object.assign({}, demo.warn, { level: 'none', stale: true, newestDay: '2026-12-03', day: null, score: null, count: 0, usable: 0, contributors: [] }) : demo.warn); }
       return real(url);
     };
     var ui = {
       card: function (title, body, opts) { opts = opts || {}; return HC.h('section', { class: 'hc-card ' + (opts.cls || ''), id: opts.id || null }, [title ? HC.h('h2', { text: title }) : null].concat(body)); },
       toast: function () {}, errText: function (e) { return 'Error: ' + (e && e.message); }
     };
+    if (q.get('today') === '1' && HC.replay.todayCard) { document.getElementById('today').appendChild(HC.replay.todayCard()); }
     HC.warn.view(document.getElementById('main'), ui);
   });
 }());

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1
+
+- **Time machine: now always visible.** In 0.10.0 the card was hidden in the *Warning* tab whenever the newest data was older than a few days ("not enough data
+  since …"), which is exactly when the history is still worth a look. It is shown again, with the film ending on the newest day.
+- **New entry on the Today tab**: a small card with the last 30 days as a coloured ribbon opens the Time machine in one tap (hidden until there is data).
+- New browser checks for old data and the Today entry (`tests/frontend/tools/replay_check.py`).
+
 ## 0.10.0
 
 - **Time machine (new card in the *Warning* tab).** Play the last 30 days, 90 days, 6 months or a year back like a film. The deviation radar grows and

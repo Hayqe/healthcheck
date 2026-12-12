@@ -110,6 +110,27 @@
   function reduced() { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function raf(fn) { return root.requestAnimationFrame ? root.requestAnimationFrame(fn) : root.setTimeout(function () { fn(Date.now()); }, 16); }
 
+  /* ---------- entry on the Today tab: a small card with the last 30 days as a ribbon, leads to the Warning tab ---------- */
+  R.todayCard = function () {
+    var host = h('div', { class: 'hc-rp-today', hidden: true });
+    HC.api('GET', '/api/warn/replay', undefined, { days: 30 }).then(function (d) {
+      var days = d.days || [];
+      if (days.length < 7) { return; }
+      var n = days.length, Wd = 300, Hh = 40, gap = 2, bw = (Wd - gap * (n - 1)) / n;
+      var svg = s('svg', { viewBox: '0 0 ' + Wd + ' ' + Hh, class: 'hc-rp-mini', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+      days.forEach(function (x, i) {
+        var sc = x.score === null || x.score === undefined ? 0 : x.score;
+        var bh = x.level === 'none' ? 4 : clamp(7 + sc / 2.5 * 28, 7, Hh - 2);
+        svg.appendChild(s('rect', { x: (i * (bw + gap)).toFixed(2), y: (Hh - bh).toFixed(1), width: bw.toFixed(2), height: bh.toFixed(1), rx: 1.5, class: 'hc-rp-bar hc-ew-' + x.level }));
+      });
+      host.appendChild(h('a', { class: 'hc-rp-todaycard', href: '#warn', 'aria-label': t('rp_title') + ': ' + t('rp_today_text') }, [
+        h('div', { class: 'hc-rp-todaytext' }, [h('strong', { text: t('rp_title') }), h('span', { class: 'hc-muted hc-small', text: t('rp_today_text') })]),
+        svg, h('span', { class: 'hc-ew-go', 'aria-hidden': 'true', text: '›' })]));
+      host.hidden = false;
+    }, function () { /* no card without data */ });
+    return host;
+  };
+
   /* ---------- the card ---------- */
   R.card = function (ui) {
     var host = h('section', { class: 'hc-card hc-rp' }, [h('h2', { text: t('rp_title') }), h('p', { class: 'hc-muted', text: t('rp_intro') })]);

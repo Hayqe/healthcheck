@@ -121,6 +121,17 @@ with sync_playwright() as p:
     ok(pr.locator('.hc-rp-trail').nth(0).get_attribute('points') == '', 'reduced motion: no afterimage trail')
     pr.get_by_role('button', name='Pause').click()
 
+    # --- old data (level none, "no data since ..."): the history card must still be there (it was hidden in 0.10.0)
+    ps = page(); ps.goto(url('?stale=1&today=1&lang=en')); ps.wait_for_selector('.hc-rp-stage', timeout=10000)
+    ok('Not enough data' in ps.locator('.hc-ew-hero').inner_text() or 'Few data' in ps.locator('.hc-ew-hero').inner_text() or ps.locator('.hc-ew-hero.hc-ew-none').count() == 1, 'stale data: the warning hero shows the "none" state')
+    ok(ps.locator('.hc-rp-stage').count() == 1 and ps.locator('.hc-rp-poly').count() == 1, 'stale data: the time machine card is still shown')
+    ps.wait_for_selector('.hc-rp-todaycard', timeout=6000)
+    ok(ps.locator('.hc-rp-todaycard').get_attribute('href') == '#warn', 'Today tab: entry card links to the Warning tab')
+    ok(ps.locator('.hc-rp-mini .hc-rp-bar').count() == 30, 'Today tab: the entry card shows the last 30 days')
+    ps.screenshot(path=f'{a.out}/6-stale.png')
+    pn = page(); pn.goto(url('?none=1&today=1')); pn.wait_for_selector('.hc-rp-body p', timeout=10000); pn.wait_for_timeout(500)
+    ok(pn.locator('.hc-rp-todaycard').count() == 0, 'Today tab: no entry card without data')
+
     # --- empty and error states
     pe = page(); pe.goto(url('?none=1')); pe.wait_for_selector('.hc-rp-body p', timeout=10000)
     ok('Not enough data' in pe.locator('.hc-rp-body').inner_text(), 'no data: friendly message')

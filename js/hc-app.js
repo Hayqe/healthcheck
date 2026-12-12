@@ -168,6 +168,7 @@
     main.appendChild(card(t('today_title'), [rings, explain], { cls: 'hc-hero' }));
     var wb = wrappedButton(ov.years); if (wb) { main.appendChild(wb); }
     var ew = HC.warn && HC.warn.todayCard(HC.ui); if (ew) { main.appendChild(ew); }
+    var tm = HC.replay && HC.replay.todayCard(); if (tm) { main.appendChild(tm); }
     var rc = radarCard(ov.radar); if (rc) { main.appendChild(rc); }
     var bd = HC.blood && HC.blood.todayCard(ov.labs, HC.ui); if (bd) { main.appendChild(bd); }
     var mc = HC.meds && HC.meds.todayCard(HC.ui); if (mc) { main.appendChild(mc); }

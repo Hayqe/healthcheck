@@ -50,6 +50,12 @@
 .hc-rp-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mu); flex: none; }
 .hc-rp-m-alert .hc-rp-dot { background: var(--alert); } .hc-rp-m-strain .hc-rp-dot { background: var(--watch); } .hc-rp-m-recovery .hc-rp-dot { background: var(--brand2); }
 .hc-rp-m-sleep .hc-rp-dot { background: var(--brand); } .hc-rp-m-workout .hc-rp-dot { background: var(--blue); }
+/* entry card on the Today tab */
+.hc-rp-todaycard { display: flex; align-items: center; gap: 14px; padding: 12px 14px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); color: inherit; text-decoration: none; }
+.hc-rp-todaycard:hover, .hc-rp-todaycard:focus-visible { border-color: var(--brand); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }
+.hc-rp-todaytext { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 140px; }
+.hc-rp-mini { flex: 1 1 120px; height: 36px; min-width: 90px; max-width: 220px; }
+@media (max-width: 480px) { .hc-rp-todaycard { flex-wrap: wrap; } .hc-rp-mini { order: 3; flex-basis: 100%; max-width: none; } }
 @media (prefers-reduced-motion: reduce) {
   .hc-rp-radar .hc-ew-poly, .hc-rp-radar .hc-ew-core, .hc-rp-trail { transition: none !important; }
   .hc-rp-ribbon { scroll-behavior: auto; }

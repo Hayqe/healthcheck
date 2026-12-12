@@ -4,6 +4,7 @@
   var HC = root.HC = root.HC || {};
   var en = {
     "rp_title": "Time machine",
+    "rp_today_text": "Play your last weeks back like a film",
     "rp_intro": "Play the last weeks or months back like a film and watch your body against its own normal. The shape grows when signals drift away from your usual; the ribbon below holds every day.",
     "rp_loading": "Loading the replay …",
     "rp_empty": "Not enough data for a replay yet. It needs about two weeks of measurements.",
@@ -46,6 +47,7 @@
   };
   var de = {
     "rp_title": "Zeitreise",
+    "rp_today_text": "Spiel deine letzten Wochen wie einen Film ab",
     "rp_intro": "Spiel die letzten Wochen oder Monate wie einen Film ab und sieh deinen Körper im Vergleich zu seinem eigenen Normal. Die Form wächst, wenn Signale von deinem Üblichen abweichen; das Band darunter enthält jeden Tag.",
     "rp_loading": "Rückblick wird geladen …",
     "rp_empty": "Noch nicht genug Daten für einen Rückblick. Er braucht etwa zwei Wochen Messwerte.",
@@ -88,6 +90,7 @@
   };
   var it = {
     "rp_title": "Macchina del tempo",
+    "rp_today_text": "Riguarda le tue ultime settimane come un film",
     "rp_intro": "Riguarda le ultime settimane o mesi come un film e osserva il tuo corpo rispetto alla sua normalità. La forma cresce quando i segnali si allontanano dal tuo solito; la banda sotto contiene ogni giorno.",
     "rp_loading": "Caricamento della replica …",
     "rp_empty": "Non ci sono ancora abbastanza dati per una replica. Servono circa due settimane di misurazioni.",
@@ -130,6 +133,7 @@
   };
   var es = {
     "rp_title": "Máquina del tiempo",
+    "rp_today_text": "Reproduce tus últimas semanas como una película",
     "rp_intro": "Reproduce las últimas semanas o meses como una película y observa tu cuerpo frente a su propia normalidad. La forma crece cuando las señales se alejan de lo habitual; la banda de abajo contiene cada día.",
     "rp_loading": "Cargando la reproducción …",
     "rp_empty": "Aún no hay datos suficientes para una reproducción. Hacen falta unas dos semanas de mediciones.",
