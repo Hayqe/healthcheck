@@ -142,7 +142,7 @@ final class AndroidSync {
 		}
 
 		$s = $p['samples'] ?? [];
-		foreach (['heartRate', 'sleep', 'bloodPressure', 'glucose', 'weight', 'workouts'] as $k) {
+		foreach (['heartRate', 'spo2', 'sleep', 'bloodPressure', 'glucose', 'weight', 'workouts'] as $k) {
 			if (array_key_exists($k, $s) && !is_array($s[$k])) {
 				self::fail('samples.' . $k);
 			}
@@ -156,6 +156,16 @@ final class AndroidSync {
 				continue;
 			}
 			$raw[] = ['type' => 'heart_rate', 'value' => $v, 'unit' => 'bpm', 'start' => $t, 'end' => $t, 'source' => $src];
+		}
+		foreach ($s['spo2'] ?? [] as $x) {
+			$items++;
+			$t = is_array($x) ? Ingest::date($x['t'] ?? null, $tz) : null;
+			$v = is_array($x) ? Ingest::number($x['percentage'] ?? null) : null;
+			if ($t === null || $v === null || $v <= 0 || $v > 100) {
+				$rejected++;
+				continue;
+			}
+			$raw[] = ['type' => 'spo2', 'value' => $v, 'unit' => '%', 'start' => $t, 'end' => $t, 'source' => $src];
 		}
 		foreach ($s['sleep'] ?? [] as $x) {
 			$items++;

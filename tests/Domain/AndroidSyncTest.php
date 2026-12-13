@@ -46,6 +46,7 @@ class AndroidSyncTest extends TestCase {
 		$this->assertSame(54.0, (float)$d['resting_hr']);
 		$this->assertSame(42, (int)round($d['hrv']));
 		$this->assertSame(0.962, round($d['spo2_avg'], 3));
+		$this->assertSame(0.95, round($d['spo2_min'], 3));
 		$this->assertSame(78.2, round((float)$d['weight'], 1));
 		$this->assertSame(61, $d['hr_min'] === null ? 0 : $d['hr_min']);
 		$this->assertSame(75, $d['hr_max']);
@@ -58,6 +59,13 @@ class AndroidSyncTest extends TestCase {
 		$this->assertSame(148.0, $n['workouts'][0]['hr_avg']);
 		// bad day, zero bucket, absurd bucket, heart rate 5: counted as rejected
 		$this->assertSame(1 + 1 + 1 + 1, $n['rejected']);
+	}
+
+	public function testLegacyDaysSpo2StillAggregates(): void {
+		$payload = ['v' => 1, 'days' => [['day' => '2026-12-01', 'spo2' => 96.2]]];
+		[$days] = $this->aggregate($payload);
+		$this->assertSame(0.962, round($days['2026-12-01']['spo2_avg'], 3));
+		$this->assertSame(0.962, round($days['2026-12-01']['spo2_min'], 3));
 	}
 
 	public function testResendIsIdempotentAndHourReplacesValue(): void {

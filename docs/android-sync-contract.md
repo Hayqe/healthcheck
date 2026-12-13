@@ -42,7 +42,7 @@ token verifies the pairing without sending data (see Responses).
   "since": "2026-11-30T00:00:00+01:00",
   "until": "2026-12-01T09:00:00+01:00",
   "days": [
-    {"day": "2026-12-01", "restingHr": 54, "hrv": 41.5, "spo2": 96.2, "vo2max": 44.0, "weightKg": 78.2, "bodyFatPct": 18.1}
+    {"day": "2026-12-01", "restingHr": 54, "hrv": 41.5, "vo2max": 44.0, "weightKg": 78.2, "bodyFatPct": 18.1}
   ],
   "hourly": {
     "steps":      [{"t": "2026-12-01T07:00:00+01:00", "v": 812}],
@@ -52,6 +52,7 @@ token verifies the pairing without sending data (see Responses).
   },
   "samples": {
     "heartRate":     [{"t": "2026-12-01T07:03:00+01:00", "bpm": 61}],
+    "spo2":          [{"t": "2026-12-01T07:03:00+01:00", "percentage": 96.5}],
     "sleep":         [{"start": "2026-11-30T23:10:00+01:00", "end": "2026-12-01T00:05:00+01:00", "stage": "deep"}],
     "bloodPressure": [{"t": "2026-12-01T07:30:00+01:00", "sys": 128, "dia": 82, "pulse": 64}],
     "glucose":       [{"t": "2026-12-01T07:35:00+01:00", "mgdl": 96, "meal": "fasting"}],
@@ -69,8 +70,9 @@ All keys except `v` are optional; empty arrays may be omitted. Unknown keys are 
 | `v` | must be `1`. Any other value: HTTP 400 `unsupported_version` |
 | `device.label` | text up to 60 chars shown in the app ("Pixel 8"). Also used as the source name `Health Connect · <label> Phone` |
 | `hourly.*` | **Additive metrics, one bucket per local hour, as returned by Health Connect `aggregateGroupByDuration(1 h)`** (Health Connect already de-duplicates apps and watches by its own priority list). `t` is the start of the hour; the value is the sum for that hour. One value per hour and source: re-sending an hour with the same value changes nothing, a changed value (more steps came in, Health Connect re-aggregated) **replaces** the stored one (last write wins). Do not send zero buckets. |
-| `days[]` | Non-additive daily values, one object per local `day` (`YYYY-MM-DD`): `restingHr` (bpm), `hrv` (ms, RMSSD), `spo2` (percent 0–100), `vo2max`, `weightKg`, `bodyFatPct`. Only fields that exist. |
+| `days[]` | Non-additive daily values, one object per local `day` (`YYYY-MM-DD`): `restingHr` (bpm), `hrv` (ms, RMSSD), `vo2max`, `weightKg`, `bodyFatPct`. Only fields that exist. (Older app versions also sent `spo2` here as a daily mean; still accepted.) |
 | `samples.heartRate` | Health Connect heart-rate samples. The app thins them to at most one per minute (mean). `bpm` 20–250 |
+| `samples.spo2` | Raw blood-oxygen samples from Health Connect. `percentage` 0–100; the server derives the daily `spo2_avg` (mean) and `spo2_min` (minimum) from them. |
 | `samples.sleep` | One entry per **stage** segment. `stage`: `awake`, `light`, `deep`, `rem`, `sleeping` (session without stages), `out_of_bed`, `in_bed`, `unknown`. Send complete sessions (whole night) in the same request when possible |
 | `samples.bloodPressure` | `sys` 60–260, `dia` 30–160 mmHg, `pulse` optional |
 | `samples.glucose` | `mgdl` or `mmol`; `meal`: `fasting`, `before_meal`, `after_meal`, `general` (Health Connect `relationToMeal`) |
@@ -116,6 +118,7 @@ The app stores the last response and the error text and shows them in its log sc
 
 ## Android permissions (what the app asks for in Health Connect)
 
-Read: Steps, Distance, ActiveCaloriesBurned, FloorsClimbed, HeartRate, RestingHeartRate, HeartRateVariabilityRmssd,
-OxygenSaturation, Vo2Max, Weight, BodyFat, SleepSession, BloodPressure, BloodGlucose, ExerciseSession, plus
-`PERMISSION_READ_HEALTH_DATA_HISTORY` and `…_IN_BACKGROUND` so the periodic worker can read while the app is closed.
+Read: Steps, Distance, ActiveCaloriesBurned, TotalCaloriesBurned, FloorsClimbed, HeartRate, RestingHeartRate,
+HeartRateVariabilityRmssd, OxygenSaturation, Vo2Max, Weight, BodyFat, SleepSession, BloodPressure, BloodGlucose,
+ExerciseSession, plus `PERMISSION_READ_HEALTH_DATA_HISTORY` and `…_IN_BACKGROUND` so the periodic worker can read while
+the app is closed.
