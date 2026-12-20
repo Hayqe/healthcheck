@@ -161,7 +161,9 @@ class IngestService {
 			$w['day'] = $agg->dayOfTs($w['start_ts']);
 			$workouts[] = $w;
 		}
-		$added = $this->store->addWorkouts($uid, $workouts);
+		$wres = $this->store->addWorkouts($uid, $workouts);
+		$added = $wres['added'];
+		$updated = $wres['updated'];
 		$lastDay = $days === [] ? null : array_key_last($days);
 		// the shortcut posts one request per type: pushes within 5 minutes count as one run
 		$sameRun = !$android && (int)$this->settings->get($uid, 'ingest_last', '0') > $now - 300;
@@ -182,7 +184,7 @@ class IngestService {
 			$this->settings->set($uid, 'ingest_last_day', $lastDay);
 		}
 		$this->settings->activate($uid);
-		if ($added !== [] && $this->settings->get($uid, 'calendar_sync', '1') === '1') {
+		if (($added !== [] || $updated !== []) && $this->settings->get($uid, 'calendar_sync', '1') === '1') {
 			try {
 				$this->calendar->sync($uid, $this->store->workouts($uid), $this->store->days($uid), $this->settings->get($uid, 'calendar_daily', '0') === '1', $this->settings->lang($uid));
 			} catch (\Throwable $e) {
@@ -193,7 +195,7 @@ class IngestService {
 			$this->import->nudge($uid, $this->store->days($uid, Insights::addDays((string)$lastDay, -120)));
 		}
 		$res = ['ok' => true, 'received' => count($p['samples']) + count($p['workouts']), 'stored_new' => $new, 'rejected' => $p['rejected'], 'days' => array_keys($days),
-			'merge' => $merge, 'workouts_added' => count($added)];
+			'merge' => $merge, 'workouts_added' => count($added), 'workouts_updated' => count($updated)];
 		if (!$android) {
 			// the shortcut shows this as a notification when a run is over (the last request of a run carries the whole run)
 			$res['run_samples'] = $runSamples;

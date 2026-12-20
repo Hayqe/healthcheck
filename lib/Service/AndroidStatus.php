@@ -40,7 +40,7 @@ class AndroidStatus {
 	public function pushed(string $uid, ?array $device, array $samples, array $workouts, array $res, int $now): void {
 		$device ??= AndroidSync::device([]);
 		$log = AndroidSync::pushLog($this->json($uid, 'android_log'), ['at' => $now, 'ok' => true, 'device' => $device['label'], 'received' => $res['received'], 'new' => $res['stored_new'],
-			'rejected' => $res['rejected'], 'days' => count($res['days']), 'workouts' => $res['workouts_added']]);
+			'rejected' => $res['rejected'], 'days' => count($res['days']), 'workouts' => $res['workouts_added'], 'workouts_updated' => $res['workouts_updated'] ?? 0]);
 		$this->settings->set($uid, 'android_log', (string)json_encode($log));
 		$this->settings->set($uid, 'android_device', (string)json_encode($device));
 		$this->settings->set($uid, 'android_fresh', (string)json_encode(AndroidSync::freshness($samples, $workouts, $this->json($uid, 'android_fresh'), $now)));

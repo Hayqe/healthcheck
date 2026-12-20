@@ -724,15 +724,42 @@ class Store {
 		return $stat;
 	}
 
-	/** adds workouts unless one starting within 2 minutes is already stored (any source); returns the added ones */
+	/**
+	 * Stores workouts: an existing workout starting within 2 minutes is updated when it comes from the same source or
+	 * from an Android sync (re-sending a corrected workout replaces stale values); a workout of another source stays.
+	 * @return array{added:list<array>,updated:list<array>}
+	 */
 	public function addWorkouts(string $uid, array $workouts): array {
 		$added = [];
+		$updated = [];
 		foreach ($workouts as $w) {
 			$q = $this->db->getQueryBuilder();
-			$q->select($q->func()->count('*', 'n'))->from('hc_workout')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
+			$q->select('*')->from('hc_workout')->where($q->expr()->eq('uid', $q->createNamedParameter($uid)))
 				->andWhere($q->expr()->gte('start_ts', $q->createNamedParameter($w['start_ts'] - 120, IQueryBuilder::PARAM_INT)))
-				->andWhere($q->expr()->lte('start_ts', $q->createNamedParameter($w['start_ts'] + 120, IQueryBuilder::PARAM_INT)));
-			if ((int)$q->executeQuery()->fetchOne() > 0) {
+				->andWhere($q->expr()->lte('start_ts', $q->createNamedParameter($w['start_ts'] + 120, IQueryBuilder::PARAM_INT)))
+				->orderBy('start_ts', 'ASC')->setMaxResults(1);
+			$res = $q->executeQuery();
+			$old = $res->fetch();
+			$res->closeCursor();
+			if (is_array($old)) {
+				$oldSource = (string)($old['source'] ?? '');
+				if ($oldSource !== (string)$w['source'] && !str_starts_with($oldSource, 'Health Connect · ')) {
+					continue; // a workout of another source (shortcut, import) stays as it is
+				}
+				$u = $this->db->getQueryBuilder();
+				$u->update('hc_workout')->where($u->expr()->eq('id', $u->createNamedParameter((int)$old['id'], IQueryBuilder::PARAM_INT)));
+				$u->set('day', $u->createNamedParameter((string)$w['day']));
+				$u->set('activity', $u->createNamedParameter(substr((string)$w['activity'], 0, 64)));
+				$u->set('source', $u->createNamedParameter(substr((string)$w['source'], 0, 64)));
+				$u->set('end_ts', $u->createNamedParameter((int)$w['end_ts'], IQueryBuilder::PARAM_INT));
+				$u->set('duration_min', $u->createNamedParameter((string)(float)$w['duration_min']));
+				foreach (['distance_m', 'kcal', 'hr_avg'] as $f) {
+					if (($w[$f] ?? null) !== null) {
+						$u->set($f, $u->createNamedParameter((int)$w[$f], IQueryBuilder::PARAM_INT));
+					}
+				}
+				$u->executeStatement();
+				$updated[] = $w;
 				continue;
 			}
 			$i = $this->db->getQueryBuilder();
@@ -747,7 +774,7 @@ class Store {
 			])->executeStatement();
 			$added[] = $w;
 		}
-		return $added;
+		return ['added' => $added, 'updated' => $updated];
 	}
 
 	/** last day that has any imported or pushed data */

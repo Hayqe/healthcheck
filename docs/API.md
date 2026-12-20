@@ -28,7 +28,7 @@ Accepted bodies:
 Idempotent: re-sending never duplicates. Every sample is merged per hour and per source exactly like the zip import
 (a watch beats a phone, no double counting).
 
-Success: `200 {"ok":true,"received":n,"stored_new":n,"rejected":n,"days":[…],"merge":{…},"workouts_added":n}`
+Success: `200 {"ok":true,"received":n,"stored_new":n,"rejected":n,"days":[…],"merge":{…},"workouts_added":n,"workouts_updated":n}`
 (`v:1` payloads add `v`, `server_time`, `next_sync_hint_s`).
 
 | HTTP | `error` | |
